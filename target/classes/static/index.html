@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AI Chatbot</title>
+    <link href="https://fonts.googleapis.com/css?family=Roboto:400,700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(120deg, #a1c4fd 0%, #c2e9fb 100%);
+            font-family: 'Roboto', Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 420px;
+            margin: 40px auto;
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.2);
+            padding: 0 0 24px 0;
+        }
+        .header {
+            text-align: center;
+            padding: 24px 0 12px 0;
+        }
+        .header img {
+            width: 80px;
+            border-radius: 50%;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .header h2 {
+            margin: 12px 0 0 0;
+            color: #2d3a4b;
+            font-weight: 700;
+        }
+        #chat {
+            border: 1px solid #e0e0e0;
+            background: #f7fafd;
+            border-radius: 8px;
+            padding: 12px;
+            height: 320px;
+            overflow-y: auto;
+            margin: 16px 16px 12px 16px;
+            font-size: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .message-row {
+            display: flex;
+            width: 100%;
+        }
+        .user {
+            justify-content: flex-start;
+        }
+        .bot {
+            justify-content: flex-end;
+        }
+        .bubble {
+            max-width: 75%;
+            padding: 10px 14px;
+            border-radius: 16px;
+            font-size: 15px;
+            line-height: 1.4;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+        }
+        .user .bubble {
+            background: #e3f2fd;
+            color: #1976d2;
+            border-bottom-left-radius: 4px;
+            border-bottom-right-radius: 16px;
+            border-top-right-radius: 16px;
+            border-top-left-radius: 16px;
+        }
+        .bot .bubble {
+            background: #c8e6c9;
+            color: #388e3c;
+            border-bottom-right-radius: 4px;
+            border-bottom-left-radius: 16px;
+            border-top-left-radius: 16px;
+            border-top-right-radius: 16px;
+        }
+        .input-area {
+            display: flex;
+            gap: 8px;
+            margin: 0 16px;
+        }
+        #message {
+            flex: 1;
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #bdbdbd;
+            font-size: 15px;
+            outline: none;
+            transition: border 0.2s;
+        }
+        #message:focus {
+            border: 1.5px solid #1976d2;
+        }
+        button {
+            background: linear-gradient(90deg, #1976d2 0%, #64b5f6 100%);
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            padding: 0 18px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        button:hover {
+            background: linear-gradient(90deg, #1565c0 0%, #42a5f5 100%);
+        }
+    </style>
+    <script>
+        // Redirect to /index.html if accessed as /
+        if (window.location.pathname === "/") {
+            window.location.replace("/index.html");
+        }
+    </script>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <img src="https://cdn.pixabay.com/photo/2017/01/31/13/14/robot-2027195_1280.png" alt="AI Chatbot">
+            <h2>AI Chatbot</h2>
+        </div>
+        <div id="chat"></div>
+        <div class="input-area">
+            <input type="text" id="message" placeholder="Type your message...">
+            <button onclick="sendMessage()">Send</button>
+        </div>
+    </div>
+    <script>
+        function appendMessage(sender, text) {
+            const chat = document.getElementById('chat');
+            const row = document.createElement('div');
+            row.className = 'message-row ' + sender;
+            const bubble = document.createElement('div');
+            bubble.className = 'bubble';
+            bubble.textContent = (sender === 'user' ? 'You: ' : 'Bot: ') + text;
+            row.appendChild(bubble);
+            chat.appendChild(row);
+            chat.scrollTop = chat.scrollHeight;
+        }
+        function sendMessage() {
+            const input = document.getElementById('message');
+            const msg = input.value.trim();
+            if (!msg) return;
+            appendMessage('user', msg);
+            input.value = '';
+            fetch('/api/chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ message: msg })
+            })
+            .then(res => res.json())
+            .then(data => appendMessage('bot', data.response))
+            .catch(() => appendMessage('bot', 'Error contacting AI.'));
+        }
+        document.getElementById('message').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') sendMessage();
+        });
+    </script>
+</body>
+</html>
